@@ -26,7 +26,7 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          message,
+          message: message,
           source: "citizen",
           city: "Bhopal",
           phoneNumber: phoneNumber || null,
@@ -62,7 +62,6 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-slate-50 py-12 px-4">
       <div className="max-w-2xl mx-auto">
-        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -76,17 +75,13 @@ export default function Home() {
             Scam Shield
           </h1>
           <p className="text-slate-500">
-            AI-powered protection against digital arrest scams, fraud & fake messages
+            AI-powered protection against digital arrest scams, fraud and fake messages
           </p>
-          
-            href="/dashboard"
-            className="text-blue-600 text-sm font-medium hover:underline inline-block mt-3"
-          >
-            View Law Enforcement Dashboard →
+          <a href="/dashboard" className="text-blue-600 text-sm font-medium hover:underline inline-block mt-3">
+            View Law Enforcement Dashboard
           </a>
         </motion.div>
 
-        {/* Input Card */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -119,7 +114,8 @@ export default function Home() {
                 exit={{ opacity: 0, height: 0 }}
                 className="text-red-600 text-sm mt-2 flex items-center gap-1.5"
               >
-                <AlertTriangle className="w-4 h-4" /> {error}
+                <AlertTriangle className="w-4 h-4" />
+                {error}
               </motion.p>
             )}
           </AnimatePresence>
@@ -132,17 +128,18 @@ export default function Home() {
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Analyzing...
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Analyzing...
               </>
             ) : (
               <>
-                <Send className="w-4 h-4" /> Check for Scam
+                <Send className="w-4 h-4" />
+                Check for Scam
               </>
             )}
           </motion.button>
         </motion.div>
 
-        {/* Result Card */}
         <AnimatePresence>
           {result && (
             <motion.div
@@ -150,7 +147,7 @@ export default function Home() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.4 }}
-              className={`rounded-2xl border-2 p-6 ${getRiskColor(result.riskLevel)}`}
+              className={"rounded-2xl border-2 p-6 " + getRiskColor(result.riskLevel)}
             >
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold">
@@ -169,9 +166,9 @@ export default function Home() {
               <div className="w-full bg-white rounded-full h-3 mb-4 overflow-hidden">
                 <motion.div
                   initial={{ width: 0 }}
-                  animate={{ width: `${result.riskScore}%` }}
+                  animate={{ width: result.riskScore + "%" }}
                   transition={{ duration: 0.7, ease: "easeOut" }}
-                  className={`h-full ${getRiskBarColor(result.riskLevel)}`}
+                  className={"h-full " + getRiskBarColor(result.riskLevel)}
                 />
               </div>
 
@@ -179,7 +176,7 @@ export default function Home() {
 
               {result.redFlags && result.redFlags.length > 0 && (
                 <div>
-                  <p className="font-semibold mb-2">🚩 Red Flags Detected:</p>
+                  <p className="font-semibold mb-2">Red Flags Detected:</p>
                   <ul className="space-y-1.5">
                     {result.redFlags.map((flag, idx) => (
                       <motion.li
@@ -189,7 +186,7 @@ export default function Home() {
                         transition={{ delay: 0.3 + idx * 0.08 }}
                         className="text-sm bg-white/60 rounded-lg px-3 py-2"
                       >
-                        • {flag}
+                        {flag}
                       </motion.li>
                     ))}
                   </ul>
