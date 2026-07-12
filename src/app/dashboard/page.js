@@ -107,7 +107,7 @@ export default function Dashboard() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6">
+    <main className="min-h-screen bg-slate-50 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <motion.div
@@ -130,7 +130,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <SimulateButton
               onSimulate={function () {
                 fetchIncidents();
@@ -235,11 +235,14 @@ export default function Dashboard() {
               transition={{ duration: 0.4, delay: 0.2 }}
               className="bg-white border border-slate-200 rounded-2xl p-5 mb-6 shadow-sm"
             >
-              <div className="flex items-center gap-2 mb-4">
-                <MapPin className="w-5 h-5 text-blue-600" />
-                <h2 className="text-lg font-semibold text-slate-800">
-                  Geospatial Fraud Hotspots
-                </h2>
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-blue-600" />
+                  <h2 className="text-lg font-semibold text-slate-800">
+                    Geospatial Fraud Hotspots
+                  </h2>
+                </div>
+                <span className="text-xs text-slate-400">Click map to zoom/pan</span>
               </div>
               <div className="rounded-xl overflow-hidden">
                 <IncidentMap incidents={incidents} />
@@ -250,7 +253,7 @@ export default function Dashboard() {
             <StatsCharts {...chartData} />
 
             {/* Filter Buttons */}
-            <div className="flex gap-2 mb-4">
+            <div className="flex gap-2 mb-4 flex-wrap">
               {["All", "High", "Medium", "Low"].map(function (level) {
                 return (
                   <motion.button
@@ -265,7 +268,7 @@ export default function Dashboard() {
               })}
             </div>
 
-            {/* Incidents Table */}
+            {/* Incidents List */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -282,57 +285,98 @@ export default function Dashboard() {
                   No incidents found for this filter.
                 </p>
               ) : (
-                <table className="w-full text-sm">
-                  <thead className="bg-slate-50 text-slate-500 text-left">
-                    <tr>
-                      <th className="p-4 font-medium">
-                        <span className="flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5" /> Time
-                        </span>
-                      </th>
-                      <th className="p-4 font-medium">Message</th>
-                      <th className="p-4 font-medium">Risk</th>
-                      <th className="p-4 font-medium">Score</th>
-                      <th className="p-4 font-medium">City</th>
-                      <th className="p-4 font-medium">Source</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <>
+                  {/* Desktop Table */}
+                  <div className="hidden sm:block overflow-x-auto">
+                    <table className="w-full text-sm min-w-[640px]">
+                      <thead className="bg-slate-50 text-slate-500 text-left">
+                        <tr>
+                          <th className="p-4 font-medium">
+                            <span className="flex items-center gap-1.5">
+                              <Clock className="w-3.5 h-3.5" /> Time
+                            </span>
+                          </th>
+                          <th className="p-4 font-medium">Message</th>
+                          <th className="p-4 font-medium">Risk</th>
+                          <th className="p-4 font-medium">Score</th>
+                          <th className="p-4 font-medium">City</th>
+                          <th className="p-4 font-medium">Source</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <AnimatePresence>
+                          {incidents.map(function (incident, idx) {
+                            return (
+                              <motion.tr
+                                key={incident._id}
+                                initial={{ opacity: 0, x: -10 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ duration: 0.3, delay: idx * 0.03 }}
+                                className="border-t border-slate-100 hover:bg-slate-50 transition-colors"
+                              >
+                                <td className="p-4 text-slate-400 whitespace-nowrap">
+                                  {formatTime(incident.createdAt)}
+                                </td>
+                                <td className="p-4 max-w-xs truncate text-slate-700">
+                                  {incident.message}
+                                </td>
+                                <td className="p-4">
+                                  <span className={"inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border " + getRiskBadge(incident.riskLevel)}>
+                                    <span className={"w-1.5 h-1.5 rounded-full " + getRiskDot(incident.riskLevel)} />
+                                    {incident.riskLevel}
+                                  </span>
+                                </td>
+                                <td className="p-4 font-semibold text-slate-700">
+                                  {incident.riskScore}
+                                </td>
+                                <td className="p-4 text-slate-500">{incident.city}</td>
+                                <td className="p-4 text-slate-400 capitalize">
+                                  {incident.source}
+                                </td>
+                              </motion.tr>
+                            );
+                          })}
+                        </AnimatePresence>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Mobile Card List */}
+                  <div className="sm:hidden divide-y divide-slate-100">
                     <AnimatePresence>
                       {incidents.map(function (incident, idx) {
                         return (
-                          <motion.tr
+                          <motion.div
                             key={incident._id}
-                            initial={{ opacity: 0, x: -10 }}
-                            animate={{ opacity: 1, x: 0 }}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.3, delay: idx * 0.03 }}
-                            className="border-t border-slate-100 hover:bg-slate-50 transition-colors"
+                            className="p-4"
                           >
-                            <td className="p-4 text-slate-400 whitespace-nowrap">
-                              {formatTime(incident.createdAt)}
-                            </td>
-                            <td className="p-4 max-w-xs truncate text-slate-700">
-                              {incident.message}
-                            </td>
-                            <td className="p-4">
-                              <span className={"inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border " + getRiskBadge(incident.riskLevel)}>
+                            <div className="flex items-center justify-between mb-2 gap-2">
+                              <span className={"inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border " + getRiskBadge(incident.riskLevel)}>
                                 <span className={"w-1.5 h-1.5 rounded-full " + getRiskDot(incident.riskLevel)} />
-                                {incident.riskLevel}
+                                {incident.riskLevel} · {incident.riskScore}
                               </span>
-                            </td>
-                            <td className="p-4 font-semibold text-slate-700">
-                              {incident.riskScore}
-                            </td>
-                            <td className="p-4 text-slate-500">{incident.city}</td>
-                            <td className="p-4 text-slate-400 capitalize">
-                              {incident.source}
-                            </td>
-                          </motion.tr>
+                              <span className="text-xs text-slate-400 flex items-center gap-1 whitespace-nowrap">
+                                <Clock className="w-3 h-3" />
+                                {formatTime(incident.createdAt)}
+                              </span>
+                            </div>
+                            <p className="text-sm text-slate-700 mb-2 line-clamp-2">
+                              {incident.message}
+                            </p>
+                            <div className="flex items-center gap-3 text-xs text-slate-400">
+                              <span>{incident.city}</span>
+                              <span>·</span>
+                              <span className="capitalize">{incident.source}</span>
+                            </div>
+                          </motion.div>
                         );
                       })}
                     </AnimatePresence>
-                  </tbody>
-                </table>
+                  </div>
+                </>
               )}
             </motion.div>
           </>

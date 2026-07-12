@@ -113,7 +113,7 @@ export default function DownloadPage() {
         </motion.div>
 
         <div className="text-center mt-10">
-          <a href="/check" className="text-slate-400 text-sm hover:text-slate-600 hover:underline">Prefer not to install anything? Check messages on the web instead</a>
+          <a href="/dashboard" className="text-slate-400 text-sm hover:text-slate-600 hover:underline">Prefer not to install anything? Check messages on the web instead</a>
         </div>
       </div>
     </main>
